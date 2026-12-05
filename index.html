@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اكتشف اسمك بالأمازيغية ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Noto+Sans+Tifinagh&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1d5fa8; --blue-deep:#0e3a6e; --blue-light:#7db9e8;
+    --gold:#e2b857; --gold-soft:#f6dc93; --cream:#fff8e6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:'Cairo',system-ui,sans-serif;
+    color:var(--cream);
+    background:
+      radial-gradient(circle at 20% 10%, rgba(125,185,232,.35), transparent 45%),
+      radial-gradient(circle at 80% 90%, rgba(226,184,87,.18), transparent 40%),
+      linear-gradient(160deg,var(--blue-deep),var(--blue) 60%,#2b78c4);
+    padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{width:100%;max-width:980px;text-align:center}
+  header h1{
+    font-size:clamp(1.9rem,5vw,3.2rem);font-weight:900;color:var(--gold-soft);
+    text-shadow:0 3px 14px rgba(0,0,0,.35);margin-top:8px;
+  }
+  header p{
+    direction:ltr;margin-top:6px;font-size:clamp(1rem,2.4vw,1.35rem);
+    color:#dcecff;letter-spacing:.5px;
+  }
+  .gold-line{
+    height:3px;width:min(340px,70%);margin:18px auto 24px;border-radius:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+  .panel{
+    background:rgba(8,35,72,.55);border:2px solid var(--gold);border-radius:22px;
+    padding:22px;box-shadow:0 0 0 5px rgba(226,184,87,.18),0 18px 40px rgba(0,0,0,.35);
+    backdrop-filter:blur(4px);
+  }
+  .form{display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}
+  input[type=text]{
+    width:100%;padding:16px 18px;font-size:1.4rem;font-family:inherit;
+    border-radius:14px;border:2px solid var(--gold);background:#fffdf5;color:#0e3a6e;
+    text-align:center;direction:ltr;outline:none;
+  }
+  input[type=text]:focus{box-shadow:0 0 0 4px rgba(226,184,87,.45)}
+  .btn{
+    font-family:inherit;font-weight:700;font-size:1.25rem;cursor:pointer;
+    padding:15px 26px;border-radius:14px;border:2px solid var(--gold);
+    background:linear-gradient(180deg,#f6dc93,#d9a935);color:#0e3a6e;
+    box-shadow:0 6px 0 #9b7414,0 10px 18px rgba(0,0,0,.3);
+    transition:transform .08s, box-shadow .08s;text-decoration:none;display:inline-block;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9b7414,0 4px 8px rgba(0,0,0,.3)}
+  .btn.secondary{
+    background:linear-gradient(180deg,#2c78c6,#17508f);color:var(--gold-soft);
+    box-shadow:0 6px 0 #0a2c55,0 10px 18px rgba(0,0,0,.3);
+  }
+  .btn.big{font-size:1.5rem;padding:18px 30px;width:100%;max-width:440px}
+  .hidden{display:none !important}
+
+  #result{margin-top:26px}
+  .result-grid{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;align-items:flex-start}
+  .card-box img{
+    width:100%;max-width:440px;height:auto;border-radius:16px;
+    border:3px solid var(--gold);box-shadow:0 14px 34px rgba(0,0,0,.45);
+    -webkit-touch-callout:default;user-select:auto;
+  }
+  .qr-box{
+    flex:0 0 auto;min-width:240px;display:flex;flex-direction:column;align-items:center;gap:14px;
+    padding:20px;
+  }
+  .qr-label{font-size:1.5rem;font-weight:900;color:var(--gold-soft);direction:ltr}
+  .qr-frame{
+    background:#fff;padding:14px;border-radius:16px;border:4px solid var(--gold);
+    box-shadow:0 0 0 5px rgba(226,184,87,.25);
+  }
+  .qr-frame img{display:block;width:180px;height:180px}
+
+  /* Guest mode */
+  #guest{max-width:520px;margin:0 auto}
+  #guest .hint{margin:14px 0 18px;font-size:1.05rem;color:#dcecff;line-height:1.7}
+  #guest .hint span{direction:ltr;display:block;font-size:.95rem;opacity:.85}
+  #guestCard{width:100%;border-radius:16px;border:3px solid var(--gold);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .loading{padding:40px;font-size:1.2rem;color:var(--gold-soft)}
+  .note{margin-top:14px;font-size:.9rem;opacity:.8;direction:ltr}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== MODE B: Event Screen ===== -->
+  <div id="eventView">
+    <header>
+      <h1>اكتشف اسمك بالأمازيغية ✦</h1>
+      <p>Write your name in English · ⵜⵉⴼⵉⵏⴰⵖ</p>
+    </header>
+    <div class="gold-line"></div>
+
+    <div class="panel" id="formPanel">
+      <div class="form">
+        <input type="text" id="nameInput" maxlength="30" placeholder="Your name…" autocomplete="off" autocapitalize="words" spellcheck="false">
+        <button class="btn" id="showBtn" type="button">اعرض اسمي بالأمازيغية ✨</button>
+      </div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="result-grid">
+        <div class="card-box"><img id="previewImg" alt="Tifinagh name card"></div>
+        <div class="panel qr-box">
+          <div class="qr-label">Scan QR Code</div>
+          <div class="qr-frame"><img id="qrImg" alt="QR Code" width="180" height="180"></div>
+          <button class="btn secondary" id="nextBtn" type="button">اسم جديد / Next 🔄</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODE A: Guest Phone View ===== -->
+  <div id="guestView" class="hidden">
+    <header>
+      <h1>ⵜⵉⴼⵉⵏⴰⵖ ✦</h1>
+    </header>
+    <div class="gold-line"></div>
+    <div id="guest">
+      <div id="guestLoading" class="loading">… جارٍ إنشاء بطاقتك / Creating your card …</div>
+      <img id="guestCard" class="hidden" alt="Your Tifinagh name card">
+      <p class="hint hidden" id="guestHint">
+        اضغط مطولاً على الصورة لحفظها، أو استخدم الزر أدناه
+        <span>Long-press the image to save, or use the button below</span>
+      </p>
+      <a class="btn big hidden" id="dlBtn" href="#" download="tifinagh-name.png">Download Photo / تحميل الصورة</a>
+      <p class="note hidden" id="dlNote"></p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Latin → Tifinagh transliteration ---------- */
+  var DIGRAPHS = {
+    'sh':'ⵛ','ch':'ⵛ','kh':'ⵅ','gh':'ⵖ','th':'ⵜ','ph':'ⴼ','dh':'ⴹ',
+    'ou':'ⵓ','oo':'ⵓ','ee':'ⵉ','ea':'ⵉ','aa':'ⴰ','ie':'ⵉ','ai':'ⴰⵉ','ts':'ⵜⵙ','zh':'ⵊ','ck':'ⴽ','qu':'ⴽⵡ'
+  };
+  var MAP = {
+    a:'ⴰ',b:'ⴱ',c:'ⴽ',d:'ⴷ',e:'ⴻ',f:'ⴼ',g:'ⴳ',h:'ⵀ',i:'ⵉ',j:'ⵊ',k:'ⴽ',l:'ⵍ',m:'ⵎ',
+    n:'ⵏ',o:'ⵓ',p:'ⴱ',q:'ⵇ',r:'ⵔ',s:'ⵙ',t:'ⵜ',u:'ⵓ',v:'ⴼ',w:'ⵡ',x:'ⴽⵙ',y:'ⵢ',z:'ⵣ'
+  };
+  function toTifinagh(name){
+    var s = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    var out = '', i = 0;
+    while(i < s.length){
+      var two = s.substr(i,2);
+      if(DIGRAPHS[two]){ out += DIGRAPHS[two]; i += 2; continue; }
+      var ch = s[i];
+      if(ch === 'c' && /[eiy]/.test(s[i+1]||'')) out += 'ⵙ';       // soft c
+      else if(MAP[ch]) out += MAP[ch];
+      else if(/\s|-/.test(ch)) out += ' ';
+      i++;
+    }
+    return out.replace(/\s+/g,' ').trim();
+  }
+
+  function cleanName(raw){
+    return (raw||'').replace(/[^\p{L}\s'\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,30);
+  }
+  function titleCase(s){
+    return s.replace(/\b\p{L}/gu, function(c){return c.toUpperCase();});
+  }
+
+  /* ---------- Fonts ---------- */
+  function loadFonts(){
+    if(!document.fonts || !document.fonts.load) return Promise.resolve();
+    var p = Promise.all([
+      document.fonts.load('100px "Noto Sans Tifinagh"','ⴰⵣⵉⵍⵖ'),
+      document.fonts.load('700px "Cairo"','اسمك'),
+      document.fonts.load('700 100px "Playfair Display"','Name')
+    ]).catch(function(){});
+    var t = new Promise(function(r){ setTimeout(r,2500); });
+    return Promise.race([p,t]);
+  }
+
+  /* ---------- Canvas drawing ---------- */
+  var W = 1080, H = 1500;
+  var GOLD='#e2b857', GOLD_SOFT='#f6dc93';
+
+  function star8(ctx,cx,cy,R,r,rot){
+    ctx.beginPath();
+    for(var i=0;i<16;i++){
+      var a = rot + i*Math.PI/8;
+      var rad = (i%2===0)?R:r;
+      var x = cx + rad*Math.cos(a), y = cy + rad*Math.sin(a);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+  }
+  function diamond(ctx,cx,cy,s){
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-s);ctx.lineTo(cx+s,cy);ctx.lineTo(cx,cy+s);ctx.lineTo(cx-s,cy);ctx.closePath();
+  }
+  function zelligeTiles(ctx,x0,y0,w,h,tile,alpha){
+    ctx.save();
+    ctx.beginPath();ctx.rect(x0,y0,w,h);ctx.clip();
+    ctx.globalAlpha = alpha;
+    for(var y=y0;y<y0+h+tile;y+=tile){
+      for(var x=x0;x<x0+w+tile;x+=tile){
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffffff';
+        star8(ctx,x,y,tile*0.48,tile*0.26,Math.PI/8);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(226,184,87,0.55)';
+        diamond(ctx,x+tile/2,y+tile/2,tile*0.17);
+        ctx.fill();
+        ctx.strokeStyle = '#e2b857';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x-tile*0.2,y-tile*0.2,tile*0.4,tile*0.4);
+      }
+    }
+    ctx.restore();
+  }
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function cornerOrnament(ctx,x,y){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.fillStyle = '#0e3a6e';
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 4;
+    star8(ctx,0,0,46,24,Math.PI/8);ctx.fill();ctx.stroke();
+    ctx.fillStyle = GOLD;
+    star8(ctx,0,0,18,9,0);ctx.fill();
+    ctx.restore();
+  }
+  function wrapLines(ctx,text,maxW){
+    var words = text.split(' '), lines = [], cur = '';
+    words.forEach(function(w){
+      var test = cur ? cur+' '+w : w;
+      if(ctx.measureText(test).width <= maxW || !cur) cur = test;
+      else { lines.push(cur); cur = w; }
+    });
+    if(cur) lines.push(cur);
+    return lines;
+  }
+  // Fit text into a box: returns {lines,size}
+  function fitText(ctx,text,fontFn,maxW,startSize,minSize,maxLines){
+    for(var size=startSize; size>=minSize; size-=6){
+      ctx.font = fontFn(size);
+      var lines = wrapLines(ctx,text,maxW);
+      var ok = lines.length<=maxLines && lines.every(function(l){return ctx.measureText(l).width<=maxW;});
+      if(ok) return {lines:lines,size:size};
+    }
+    ctx.font = fontFn(minSize);
+    return {lines:wrapLines(ctx,text,maxW).slice(0,maxLines),size:minSize};
+  }
+
+  function renderCard(englishName){
+    var tif = toTifinagh(englishName) || 'ⵣ';
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+
+    // Chefchaouen blue background
+    var g = ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#2f84cf'); g.addColorStop(.5,'#1d5fa8'); g.addColorStop(1,'#0e3a6e');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+    // Zellige tiling
+    zelligeTiles(ctx,0,0,W,H,120,0.16);
+
+    // Gold borders
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 10;
+    roundRect(ctx,28,28,W-56,H-56,26);ctx.stroke();
+    ctx.lineWidth = 3;
+    roundRect(ctx,54,54,W-108,H-108,18);ctx.stroke();
+    // Inner dotted line
+    ctx.setLineDash([2,14]);ctx.lineCap='round';ctx.lineWidth=5;ctx.strokeStyle=GOLD_SOFT;
+    roundRect(ctx,72,72,W-144,H-144,12);ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Inner panel
+    ctx.fillStyle = 'rgba(8,35,72,0.72)';
+    roundRect(ctx,110,110,W-220,H-220,20);ctx.fill();
+    ctx.strokeStyle = 'rgba(226,184,87,.7)';ctx.lineWidth = 3;ctx.stroke();
+
+    // Corner stars
+    [[72,72],[W-72,72],[72,H-72],[W-72,H-72]].forEach(function(p){cornerOrnament(ctx,p[0],p[1]);});
+    // Mid-edge diamonds
+    ctx.fillStyle = GOLD;
+    [[W/2,45],[W/2,H-45]].forEach(function(p){diamond(ctx,p[0],p[1],16);ctx.fill();});
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+
+    // Medallion with Yaz ⵣ
+    var cx = W/2, cy = 290;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.4)';ctx.shadowBlur = 20;
+    ctx.fillStyle = GOLD;
+    star8(ctx,cx,cy,128,92,Math.PI/8);ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#0e3a6e';
+    star8(ctx,cx,cy,108,76,0);ctx.fill();
+    ctx.strokeStyle = GOLD_SOFT;ctx.lineWidth = 4;
+    star8(ctx,cx,cy,108,76,0);ctx.stroke();
+    ctx.fillStyle = GOLD_SOFT;
+    ctx.font = '110px "Noto Sans Tifinagh", sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ⵣ',cx,cy+6);
+    ctx.textBaseline = 'alphabetic';
+
+    // Title
+    ctx.fillStyle = GOLD_SOFT;
+    ctx.font = '48px "Noto Sans Tifinagh", sans-serif';
+    ctx.fillText('ⵜⴰⵎⴰⵣⵉⵖⵜ',cx,495);
+
+    // Divider
+    function divider(y){
+      var gl = ctx.createLinearGradient(190,0,W-190,0);
+      gl.addColorStop(0,'rgba(226,184,87,0)');gl.addColorStop(.5,GOLD);gl.addColorStop(1,'rgba(226,184,87,0)');
+      ctx.fillStyle = gl;ctx.fillRect(190,y,W-380,4);
+      ctx.fillStyle = GOLD;diamond(ctx,W/2,y+2,12);ctx.fill();
+    }
+    divider(530);
+
+    // English name
+    var maxW = W-340;
+    var eng = fitText(ctx,englishName,function(s){return '700 '+s+'px "Playfair Display", Georgia, serif';},maxW,110,52,2);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 '+eng.size+'px "Playfair Display", Georgia, serif';
+    var ey = 640;
+    eng.lines.forEach(function(l,i){ctx.fillText(l,cx,ey+i*(eng.size*1.15));});
+    var engBottom = ey + (eng.lines.length-1)*eng.size*1.15;
+
+    divider(engBottom+50);
+
+    // Tifinagh name (large)
+    var tf = fitText(ctx,tif,function(s){return s+'px "Noto Sans Tifinagh", sans-serif';},maxW,230,70,3);
+    ctx.font = tf.size+'px "Noto Sans Tifinagh", sans-serif';
+    var lh = tf.size*1.25;
+    var areaTop = engBottom+100, areaBot = 1215;
+    var blockH = lh*tf.lines.length;
+    var ty = areaTop + (areaBot-areaTop-blockH)/2 + tf.size*0.95;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.55)';ctx.shadowBlur = 16;ctx.shadowOffsetY = 6;
+    var tg = ctx.createLinearGradient(0,ty-tf.size,0,ty+blockH);
+    tg.addColorStop(0,'#fff0b8');tg.addColorStop(.5,'#e8bd55');tg.addColorStop(1,'#b8861f');
+    ctx.fillStyle = tg;
+    tf.lines.forEach(function(l,i){ctx.fillText(l,cx,ty+i*lh);});
+    ctx.restore();
+
+    divider(1250);
+
+    // Arabic caption
+    ctx.direction = 'rtl';
+    ctx.fillStyle = '#dcecff';
+    ctx.font = '700 54px "Cairo", sans-serif';
+    ctx.fillText('اسمك بالأمازيغية',cx,1340);
+    ctx.direction = 'ltr';
+
+    // Footer stars
+    ctx.fillStyle = GOLD;
+    [-1,0,1].forEach(function(k){
+      star8(ctx,cx+k*70,1395,k===0?20:12,k===0?10:6,0);ctx.fill();
+    });
+
+    return canvas;
+  }
+
+  /* ---------- Helpers ---------- */
+  function $(id){return document.getElementById(id);}
+
+  function canvasToImg(canvas,imgEl){
+    imgEl.src = canvas.toDataURL('image/png');
+  }
+
+  /* ---------- Mode A: Guest ---------- */
+  function startGuestMode(name){
+    $('eventView').classList.add('hidden');
+    $('guestView').classList.remove('hidden');
+    var pretty = titleCase(name);
+
+    loadFonts().then(function(){
+      var canvas = renderCard(pretty);
+      var dataUrl = canvas.toDataURL('image/png');
+      var img = $('guestCard');
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      $('guestLoading').classList.add('hidden');
+      $('guestHint').classList.remove('hidden');
+
+      var fileName = 'tifinagh-' + pretty.replace(/[^\p{L}\p{N}]+/gu,'-').toLowerCase() + '.png';
+      var dl = $('dlBtn');
+      dl.classList.remove('hidden');
+      dl.setAttribute('download',fileName);
+      dl.href = dataUrl;
+
+      dl.addEventListener('click',function(e){
+        // Prefer a Blob download; fall back to Web Share (iOS) or long-press.
+        e.preventDefault();
+        canvas.toBlob(function(blob){
+          if(!blob){ window.open(dataUrl,'_blank'); return; }
+          var file;
+          try{ file = new File([blob],fileName,{type:'image/png'}); }catch(err){}
+          var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                      (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+          if(isIOS && file && navigator.canShare && navigator.canShare({files:[file]})){
+            navigator.share({files:[file]}).catch(function(){});
+            return;
+          }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;a.download = fileName;
+          document.body.appendChild(a);a.click();
+          setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1500);
+          var note = $('dlNote');
+          note.textContent = 'إذا لم يبدأ التحميل، اضغط مطولاً على الصورة لحفظها · If nothing happens, long-press the image.';
+          note.classList.remove('hidden');
+        },'image/png');
+      });
+    });
+  }
+
+  /* ---------- Mode B: Event screen ---------- */
+  function startEventMode(){
+    var input = $('nameInput'), result = $('result');
+
+    function show(){
+      var name = cleanName(input.value);
+      if(!name){ input.focus(); return; }
+      name = titleCase(name);
+      $('showBtn').disabled = true;
+      loadFonts().then(function(){
+        var canvas = renderCard(name);
+        canvasToImg(canvas,$('previewImg'));
+
+        var base = window.location.origin + window.location.pathname;
+        var target = base + '?name=' + encodeURIComponent(name);
+        $('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(target);
+
+        $('formPanel').classList.add('hidden');
+        result.classList.remove('hidden');
+        $('showBtn').disabled = false;
+        result.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    }
+    function reset(){
+      input.value = '';
+      $('previewImg').removeAttribute('src');
+      $('qrImg').removeAttribute('src');
+      result.classList.add('hidden');
+      $('formPanel').classList.remove('hidden');
+      window.scrollTo({top:0,behavior:'smooth'});
+      input.focus();
+    }
+
+    $('showBtn').addEventListener('click',show);
+    input.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); show(); } });
+    $('nextBtn').addEventListener('click',reset);
+    input.focus();
+  }
+
+  /* ---------- Boot ---------- */
+  var params = new URLSearchParams(window.location.search);
+  var nameParam = cleanName(params.get('name'));
+  if(nameParam){ startGuestMode(nameParam); }
+  else { startEventMode(); }
+})();
+</script>
+</body>
+</html>
