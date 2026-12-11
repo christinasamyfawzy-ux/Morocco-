@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>كاشير المغرب 🇲🇦</title>
+    <title>كاشير وجرد الإيفنت المغربي 🇲🇦</title>
     <style>
         * {
             box-sizing: border-box;
@@ -17,7 +17,6 @@
             min-height: 100vh;
             padding-bottom: 40px;
         }
-        /* الشريط العلوي */
         .top-bar {
             background: #1b263b;
             padding: 15px 25px;
@@ -37,6 +36,22 @@
             font-weight: bold;
             color: #f39c12;
         }
+        .sync-badge {
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+            margin-right: 10px;
+        }
+        .sync-badge.loading {
+            background: rgba(243, 156, 18, 0.2);
+            color: #f39c12;
+        }
+        .sync-badge.error {
+            background: rgba(231, 76, 60, 0.2);
+            color: #ff7675;
+        }
         .seller-box {
             display: flex;
             align-items: center;
@@ -55,6 +70,22 @@
             font-size: 1rem;
             width: 170px;
         }
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .refresh-btn {
+            background: #2c3e50;
+            color: #fff;
+            border: 1px solid #f39c12;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .refresh-btn:hover { background: #34495e; }
         .report-btn {
             background: #f39c12;
             color: #1b263b;
@@ -68,7 +99,6 @@
         }
         .report-btn:hover { background: #d68910; }
 
-        /* تقسيم الشاشة */
         .main-layout {
             display: grid;
             grid-template-columns: 1.6fr 1fr;
@@ -81,7 +111,6 @@
             .main-layout { grid-template-columns: 1fr; }
         }
 
-        /* كروت المنتجات */
         .products-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -136,7 +165,6 @@
         }
         .prod-stock.low { background: rgba(231, 76, 60, 0.25); color: #ff7675; }
 
-        /* سلة البيع الحالية */
         .cart-panel {
             background: #1b263b;
             border: 2px solid rgba(243, 156, 18, 0.4);
@@ -232,12 +260,15 @@
             color: #fff;
             transition: 0.2s;
         }
+        .pay-btn:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
         .pay-cash { background: #27ae60; }
-        .pay-cash:hover { background: #219653; }
+        .pay-cash:hover:not(:disabled) { background: #219653; }
         .pay-insta { background: #8e44ad; }
-        .pay-insta:hover { background: #732d91; }
+        .pay-insta:hover:not(:disabled) { background: #732d91; }
 
-        /* نافذة التقرير والجرد */
         .modal {
             display: none;
             position: fixed;
@@ -346,21 +377,25 @@
 <body>
 
     <div class="top-bar">
-        <div class="brand-title">كاشير المغرب 🇲🇦</div>
+        <div>
+            <span class="brand-title">كاشير الإيفنت المغربي 🇲🇦</span>
+            <span class="sync-badge" id="syncStatus">جاري الاتصال بالشيت...</span>
+        </div>
         <div class="seller-box">
             <label for="sellerName">👤 البائع الحالي:</label>
             <input type="text" id="sellerName" placeholder="اكتب اسمك هنا..." onchange="saveSeller()">
         </div>
-        <button class="report-btn" onclick="openReport()">التقرير والجرد 📊</button>
+        <div class="top-actions">
+            <button class="refresh-btn" onclick="syncFromSheet()">تحديث 🔄</button>
+            <button class="report-btn" onclick="openReport()">التقرير والجرد 📊</button>
+        </div>
     </div>
 
     <div class="main-layout">
-        <!-- قائمة المنتجات -->
         <div>
             <div class="products-grid" id="productsGrid"></div>
         </div>
 
-        <!-- سلة البيع -->
         <div class="cart-panel">
             <div>
                 <div class="cart-title">
@@ -378,14 +413,13 @@
                     <span class="total-amount"><span id="cartTotal">0</span> ج</span>
                 </div>
                 <div class="pay-buttons">
-                    <button class="pay-btn pay-cash" onclick="checkout('كاش')">تم البيع كاش 💵</button>
-                    <button class="pay-btn pay-insta" onclick="checkout('إنستاباي')">إنستاباي 📱</button>
+                    <button class="pay-btn pay-cash" id="btnCash" onclick="checkout('كاش')">تم البيع كاش 💵</button>
+                    <button class="pay-btn pay-insta" id="btnInsta" onclick="checkout('إنستاباي')">إنستاباي 📱</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- نافذة الجرد والتقرير -->
     <div class="modal" id="reportModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -448,7 +482,9 @@
     <div class="toast" id="toastMsg">تم تسجيل البيعة بنجاح ✅</div>
 
     <script>
-        // البيانات الأساسية للمنتجات من القائمة
+        // ⚠️ ضعي هنا رابط Web App الخاص بـ Google Apps Script بين علامتي التنصيص
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyC7qkGMGraZoUHKvdMj1H9NytkTE5szCWyPPftsbsaRfnJFcfXBUtSC4H47RY8O9WD/exec";
+
         const defaultProducts = [
             { id: 1, category: 'صابون', name: 'صابون - بونبون', price: 70, initialStock: 26 },
             { id: 2, category: 'صابون', name: 'صابون - علبة صغيرة', price: 85, initialStock: 10 },
@@ -464,12 +500,58 @@
         let sales = JSON.parse(localStorage.getItem('morocco_pos_sales')) || [];
         let cart = [];
 
-        // استرجاع اسم البائع إن وجد
         document.getElementById('sellerName').value = localStorage.getItem('morocco_pos_seller') || '';
+
+        function setSyncStatus(text, state) {
+            const el = document.getElementById('syncStatus');
+            el.innerText = text;
+            el.className = 'sync-badge ' + (state || '');
+        }
 
         function saveSeller() {
             const name = document.getElementById('sellerName').value.trim();
             localStorage.setItem('morocco_pos_seller', name);
+        }
+
+        // جلب البيانات من Google Sheet
+        async function syncFromSheet() {
+            if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.includes("PUT_YOUR_WEB_APP_URL_HERE")) {
+                setSyncStatus('غير مربوط بالشيت (حفظ محلي)', 'error');
+                return;
+            }
+            setSyncStatus('جاري المزامنة...', 'loading');
+            try {
+                const res = await fetch(GOOGLE_SHEET_URL);
+                const json = await res.json();
+                if (json.status === 'ok' && Array.isArray(json.sales)) {
+                    sales = json.sales;
+                    localStorage.setItem('morocco_pos_sales', JSON.stringify(sales));
+                    renderProducts();
+                    if (document.getElementById('reportModal').style.display === 'block') {
+                        openReport();
+                    }
+                    setSyncStatus('متصل بـ Google Sheet ☁️', '');
+                } else {
+                    setSyncStatus('خطأ في قراءة الشيت', 'error');
+                }
+            } catch (e) {
+                setSyncStatus('وضع أوفلاين (حفظ محلي)', 'error');
+            }
+        }
+
+        // إرسال تحديث إلى Google Sheet
+        async function sendToSheet(payload) {
+            if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.includes("PUT_YOUR_WEB_APP_URL_HERE")) return;
+            setSyncStatus('جاري الحفظ في الشيت...', 'loading');
+            try {
+                await fetch(GOOGLE_SHEET_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                setSyncStatus('متصل بـ Google Sheet ☁️', '');
+            } catch (e) {
+                setSyncStatus('تعذر الرفع للشيت (محفوظ محلياً)', 'error');
+            }
         }
 
         function getSoldCount(productId) {
@@ -586,7 +668,7 @@
             totalEl.innerText = total;
         }
 
-        function checkout(method) {
+        async function checkout(method) {
             if (cart.length === 0) {
                 alert('اختر منتجاً واحداً على الأقل أولاً!');
                 return;
@@ -598,24 +680,35 @@
                 return;
             }
 
+            const btnCash = document.getElementById('btnCash');
+            const btnInsta = document.getElementById('btnInsta');
+            btnCash.disabled = true;
+            btnInsta.disabled = true;
+
             const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
             const now = new Date();
             const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
-            sales.unshift({
+            const newSale = {
                 id: Date.now(),
                 time: timeStr,
                 seller: seller,
                 method: method,
                 total: total,
                 items: JSON.parse(JSON.stringify(cart))
-            });
+            };
 
+            sales.unshift(newSale);
             localStorage.setItem('morocco_pos_sales', JSON.stringify(sales));
             cart = [];
             renderCart();
             renderProducts();
             showToast(`تم تسجيل ${total} ج (${method}) باسم ${seller} ✅`);
+
+            await sendToSheet({ action: 'add', sale: newSale });
+
+            btnCash.disabled = false;
+            btnInsta.disabled = false;
         }
 
         function showToast(msg) {
@@ -638,7 +731,6 @@
             document.getElementById('repCash').innerText = totalCash;
             document.getElementById('repInsta').innerText = totalInsta;
 
-            // جدول الجرد
             const invBody = document.getElementById('inventoryTable');
             invBody.innerHTML = '';
             defaultProducts.forEach(prod => {
@@ -656,7 +748,6 @@
                 `;
             });
 
-            // سجل العمليات
             const logBody = document.getElementById('salesLogTable');
             logBody.innerHTML = '';
             sales.forEach(s => {
@@ -680,16 +771,17 @@
             document.getElementById('reportModal').style.display = 'none';
         }
 
-        function deleteSale(saleId) {
+        async function deleteSale(saleId) {
             if (!confirm('هل تريد حذف هذه البيعة وإرجاع الكمية للمخزون؟')) return;
             sales = sales.filter(s => s.id !== saleId);
             localStorage.setItem('morocco_pos_sales', JSON.stringify(sales));
             openReport();
             renderProducts();
+            await sendToSheet({ action: 'delete', id: saleId });
         }
 
         function exportCSV() {
-            let csv = '\uFEFF'; // لدعم اللغة العربية في Excel
+            let csv = '\uFEFF';
             csv += 'الوقت,البائع,طريقة الدفع,المبلغ الإجمالي,الأصناف\n';
             sales.forEach(s => {
                 const itemsText = s.items.map(i => `${i.name} x${i.qty}`).join(' | ');
@@ -709,16 +801,18 @@
             link.click();
         }
 
-        function resetAllData() {
-            if (!confirm('تحذير: سيتم مسح جميع المبيعات المسجلة وإعادة المخزون كما كان! هل أنت متأكد؟')) return;
+        async function resetAllData() {
+            if (!confirm('تحذير: سيتم مسح جميع المبيعات المسجلة من الشيت والمتصفح وإعادة المخزون كما كان! هل أنت متأكد؟')) return;
             sales = [];
             localStorage.removeItem('morocco_pos_sales');
             closeReport();
             renderProducts();
+            await sendToSheet({ action: 'reset' });
         }
 
-        // تشغيل مبدئي
+        // تشغيل مبدئي + جلب البيانات من Google Sheet
         renderProducts();
+        syncFromSheet();
     </script>
 </body>
 </html>
