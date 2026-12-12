@@ -36,21 +36,13 @@
             font-weight: bold;
             color: #f39c12;
         }
-        .sync-badge {
+        .local-badge {
             font-size: 0.85rem;
             padding: 4px 10px;
             border-radius: 20px;
             background: rgba(46, 204, 113, 0.15);
             color: #2ecc71;
             margin-right: 10px;
-        }
-        .sync-badge.loading {
-            background: rgba(243, 156, 18, 0.2);
-            color: #f39c12;
-        }
-        .sync-badge.error {
-            background: rgba(231, 76, 60, 0.2);
-            color: #ff7675;
         }
         .seller-box {
             display: flex;
@@ -70,22 +62,6 @@
             font-size: 1rem;
             width: 170px;
         }
-        .top-actions {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-        .refresh-btn {
-            background: #2c3e50;
-            color: #fff;
-            border: 1px solid #f39c12;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 0.95rem;
-            cursor: pointer;
-        }
-        .refresh-btn:hover { background: #34495e; }
         .report-btn {
             background: #f39c12;
             color: #1b263b;
@@ -125,7 +101,6 @@
             cursor: pointer;
             transition: 0.2s;
             user-select: none;
-            position: relative;
         }
         .product-card:hover:not(.sold-out) {
             border-color: #f39c12;
@@ -260,14 +235,10 @@
             color: #fff;
             transition: 0.2s;
         }
-        .pay-btn:disabled {
-            opacity: 0.5;
-            cursor: wait;
-        }
         .pay-cash { background: #27ae60; }
-        .pay-cash:hover:not(:disabled) { background: #219653; }
+        .pay-cash:hover { background: #219653; }
         .pay-insta { background: #8e44ad; }
-        .pay-insta:hover:not(:disabled) { background: #732d91; }
+        .pay-insta:hover { background: #732d91; }
 
         .modal {
             display: none;
@@ -364,4 +335,120 @@
             left: 50%;
             transform: translateX(-50%);
             background: #2ecc71;
-            color: #1b2
+            color: #1b263b;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            display: none;
+            z-index: 300;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div>
+            <span class="brand-title">كاشير الإيفنت المغربي 🇲🇦</span>
+            <span class="local-badge">حفظ محلي على الجهاز</span>
+        </div>
+        <div class="seller-box">
+            <label for="sellerName">👤 البائع الحالي:</label>
+            <input type="text" id="sellerName" placeholder="اكتب اسمك هنا..." onchange="saveSeller()">
+        </div>
+        <button class="report-btn" onclick="openReport()">التقرير والجرد 📊</button>
+    </div>
+
+    <div class="main-layout">
+        <div>
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+
+        <div class="cart-panel">
+            <div>
+                <div class="cart-title">
+                    <span>الطلب الحالي 🛒</span>
+                    <button class="clear-cart" onclick="clearCart()">إفراغ</button>
+                </div>
+                <div class="cart-items" id="cartItems">
+                    <div class="empty-msg">اضغط على أي منتج لإضافته</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="total-box">
+                    <span>الإجمالي:</span>
+                    <span class="total-amount"><span id="cartTotal">0</span> ج</span>
+                </div>
+                <div class="pay-buttons">
+                    <button class="pay-btn pay-cash" onclick="checkout('كاش')">تم البيع كاش 💵</button>
+                    <button class="pay-btn pay-insta" onclick="checkout('إنستاباي')">إنستاباي 📱</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="reportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color:#f39c12;">ملخص المبيعات والجرد 📊</h2>
+                <button class="close-modal" onclick="closeReport()">إغلاق ✖</button>
+            </div>
+
+            <div class="summary-cards">
+                <div class="stat-card">
+                    <h3>إجمالي المبيعات</h3>
+                    <div class="val"><span id="repTotal">0</span> ج</div>
+                </div>
+                <div class="stat-card cash">
+                    <h3>إجمالي الكاش 💵</h3>
+                    <div class="val"><span id="repCash">0</span> ج</div>
+                </div>
+                <div class="stat-card insta">
+                    <h3>إجمالي إنستاباي 📱</h3>
+                    <div class="val"><span id="repInsta">0</span> ج</div>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom:10px; color:#f39c12;">1. جرد المخزون (المباع والمتبقي):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>المنتج</th>
+                        <th>السعر</th>
+                        <th>الكمية الأصلية</th>
+                        <th>المباع</th>
+                        <th>المتبقي</th>
+                        <th>الإجمالي</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryTable"></tbody>
+            </table>
+
+            <h3 style="margin-bottom:10px; color:#f39c12;">2. سجل العمليات (بالبائع والوقت):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الوقت</th>
+                        <th>البائع</th>
+                        <th>الأصناف</th>
+                        <th>طريقة الدفع</th>
+                        <th>المبلغ</th>
+                        <th>حذف</th>
+                    </tr>
+                </thead>
+                <tbody id="salesLogTable"></tbody>
+            </table>
+
+            <div class="action-bar">
+                <button class="export-btn" onclick="exportCSV()">تحميل التقرير Excel (CSV) 📥</button>
+                <button class="danger-btn" onclick="resetAllData()">تصفير اليوم بالكامل ⚠️</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toastMsg">تم تسجيل البيعة بنجاح ✅</div>
+
+    <script>
+        const defaultProducts = [
+            { id: 1, category: 'صابون', name: 'صابون -
